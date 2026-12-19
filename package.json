@@ -1,0 +1,9 @@
+{
+  "name": "edtech-research",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Research notebook and reading tracker for building an AI education product",
+  "scripts": {
+    "test": "node tests/logic.test.js"
+  }
+}

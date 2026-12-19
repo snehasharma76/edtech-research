@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI in education reading tracker</title>
+<meta name="description" content="A reading tracker for papers on AI tutoring and education, in a fixed learning order. Log pages every day, keep a streak, and sync across devices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tracker/styles.css">
+</head>
+<body>
+<main class="wrap">
+
+<header class="top">
+  <div>
+    <h1>AI in education reading tracker</h1>
+    <p>Papers and reports in a fixed order. Log your pages every day and keep the streak, even if it is only the 10-page minimum.</p>
+  </div>
+  <div class="save" id="save" role="status"><i></i><span id="save-t">Loading</span></div>
+</header>
+
+<section class="card today" aria-label="Today">
+  <div>
+    <div class="eyebrow">Today</div>
+    <div class="big"><b id="today-n">0</b><span id="today-of">of 10 pages minimum</span></div>
+    <div class="meter" id="meter"><div class="fill" id="fill" style="width:0"></div><div class="tick" id="tick-min"><em id="tick-min-l">Min</em></div><div class="tick" id="tick-plan"><em id="tick-plan-l">Plan</em></div></div>
+    <p class="msg" id="msg"></p>
+    <p class="now" id="now"></p>
+  </div>
+  <div class="logbox">
+    <button class="primary busy" id="log-min">Busy day: log 10 pages</button>
+    <div class="quick"><button id="log-5">+5</button><button id="log-15">+15</button><button id="log-25">+25</button></div>
+    <label for="paper-sel">Paper
+      <select id="paper-sel"><option value="auto">Next unfinished paper</option></select>
+    </label>
+    <div class="row2">
+      <label for="pages-in">Pages read
+        <input type="number" id="pages-in" min="1" max="500" step="1" inputmode="numeric" placeholder="e.g. 12">
+      </label>
+      <button id="log-custom">Log</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <button class="linkbtn" id="undo" disabled>Undo last entry today</button>
+  </div>
+</section>
+
+<section class="tiles" id="tiles" aria-label="Summary"></section>
+
+<section class="card" aria-label="Last eight weeks">
+  <div class="cal">
+    <div>
+      <h2>Last eight weeks</h2>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Each square is a day. Green means you reached your minimum.</p>
+    </div>
+    <div>
+      <div class="heatwrap"><div class="dow"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div><div class="heat" id="heat" role="img" aria-label="Reading calendar"></div></div>
+      <div class="legend"><span><i style="background:var(--line);opacity:.55"></i>No reading</span><span><i style="background:var(--warn-soft);box-shadow:inset 0 0 0 1px var(--warn)"></i>Under minimum</span><span><i style="background:var(--accent);opacity:.6"></i>Minimum reached</span><span><i style="background:var(--accent)"></i>Plan reached</span></div>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Reading sequence">
+  <div class="list-h"><h2>Reading sequence</h2><p>Pages marked ~ are estimates. Type the real number to correct one.</p></div>
+  <div id="list"></div>
+</section>
+
+<section class="card res" aria-label="Resources">
+  <h2>More resources</h2>
+  <ul id="res"></ul>
+</section>
+
+<details class="set">
+  <summary>Plan settings</summary>
+  <div class="grid4">
+    <label for="s-start">Start date<input type="date" id="s-start"></label>
+    <label for="s-min">Daily minimum (pages)<input type="number" id="s-min" min="1" max="200"></label>
+    <label for="s-plan">Planned pace (pages a day)<input type="number" id="s-plan" min="1" max="300"></label>
+    <label class="chk" for="s-opt"><input type="checkbox" id="s-opt">Include optional papers in the timeline</label>
+  </div>
+</details>
+
+<details class="set" id="sync-box">
+  <summary>Sync across devices</summary>
+  <div class="bk">
+    <p>Saves your progress to a file in a GitHub repo, so every device shows the same log. Create a fine-grained token for that one repo with Contents set to Read and write. Paste it once on each device. See docs/sync-setup.md for the steps.</p>
+    <div class="grid4">
+      <label for="y-repo">Repo (owner/name)<input type="text" id="y-repo" placeholder="your-name/edtech-research" autocomplete="off" spellcheck="false"></label>
+      <label for="y-branch">Branch for progress<input type="text" id="y-branch" value="progress" autocomplete="off" spellcheck="false"></label>
+      <label for="y-path">File<input type="text" id="y-path" value="progress.json" autocomplete="off" spellcheck="false"></label>
+      <label for="y-token">Token<input type="password" id="y-token" placeholder="github_pat_..." autocomplete="off"></label>
+    </div>
+    <div class="quick"><button class="primary" id="y-connect">Connect and sync</button><button id="y-now">Sync now</button><button id="y-off">Disconnect</button></div>
+    <div class="toast" id="y-toast" role="status"></div>
+  </div>
+</details>
+
+<details class="set">
+  <summary>Back up or move your progress</summary>
+  <div class="bk">
+    <p>Copy your progress as text and keep it in a note. Paste it back here to restore it. Restoring adds those days and replaces your settings.</p>
+    <div class="quick"><button id="bk-copy">Copy my progress</button><button id="bk-restore">Restore from text</button></div>
+    <label for="bk-text">Progress text<textarea id="bk-text" rows="5" spellcheck="false"></textarea></label>
+    <div class="toast" id="bk-toast" role="status"></div>
+  </div>
+</details>
+
+</main>
+
+<script src="tracker/papers.js"></script>
+<script src="tracker/logic.js"></script>
+<script src="tracker/sync.js"></script>
+<script src="tracker/app.js"></script>
+</body>
+</html>
