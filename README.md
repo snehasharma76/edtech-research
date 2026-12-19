@@ -30,6 +30,14 @@ Open `index.html` in a browser, or visit the live page after you turn on GitHub 
 - **Reading order.** 19 items in four phases. Pages you log go to the next unfinished paper, or to one you pick.
 - **Timeline.** Finish dates at your minimum pace and at your planned pace, and whether you are ahead of or behind plan.
 - **Notes links.** Each paper links to its notes file in this repo.
+- **Today's pages.** The tracker tells you the exact pages to read, such as "Bloom pages 11 to 13, then Kestin pages 1 to 7", and where to resume in each paper.
+- **One decision per paper.** When a paper is finished, write what you will change, test or build. The paper shows "Needs decision" until you do.
+- **Build task per phase.** At the end of phases 1 to 3, one small build task that unlocks when the papers are done.
+- **Focused read.** For long papers, one tap switches to a shorter page count and shows which parts to read.
+- **Recall check.** 3 and 14 days after you write a decision, a short check appears: main claim, evidence, and whether you acted on the decision.
+- **Phone app and reminder.** Add the page to your home screen, and download a daily calendar reminder.
+- **Rest day and catch-up.** One rest day per week keeps your streak. If you fall a full day behind plan, you get two simple options instead of a warning.
+- **Weekly review.** Pages read, decisions written and a plan for next week. Copy it as markdown into your notes.
 - **Sync across devices.** Optional. Your progress is saved to a file in a GitHub repo, so your phone and laptop agree. See [docs/sync-setup.md](docs/sync-setup.md).
 
 The required papers add up to about 469 pages. Including the optional ones it is about 569. Page counts marked ~ are estimates. Type the real number into the tracker to correct one.

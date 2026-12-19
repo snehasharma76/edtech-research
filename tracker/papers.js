@@ -27,7 +27,7 @@ const PHASES={
   3:["Build the agent","Knowledge model, agent loop, memory, evaluation"],
   4:["Optional extras","Read after the main sequence"]
 };
-const DEFAULTS={startDate:'2026-12-19',minPages:10,plannedPace:20,includeOptional:false};
+const DEFAULTS={startDate:'2026-12-19',minPages:10,plannedPace:20,includeOptional:false,readTime:'08:00'};
 const RESOURCES=[
   {t:"Stanford SCALE research repository",u:"https://scale.stanford.edu/ai/repository",w:"Searchable database of research on generative AI in education, from the SCALE Initiative at Stanford. Filter by use, such as tutoring or assessment, to find the next paper."},
   {t:"Google LearnLM",u:"https://cloud.google.com/solutions/learnlm",w:"Google's learning-tuned models, trial results and technical reports."},
@@ -35,4 +35,28 @@ const RESOURCES=[
   {t:"PedagogicalRL code",u:"https://github.com/eth-lre/PedagogicalRL",w:"Code for \"From Problem-Solving to Teaching Problem-Solving\"."},
   {t:"MRBench code and data",u:"https://github.com/kaushal0494/UnifyingAITutorEvaluation",w:"Benchmark data and code for the AI tutor evaluation taxonomy."}
 ];
-if(typeof module!=='undefined')module.exports={PAPERS,PHASES,DEFAULTS,RESOURCES};
+
+// Short names used on buttons and in the weekly review.
+const SHORT={bloom:'Bloom',kestin:'Kestin',bastani:'Bastani',copilot:'Tutor CoPilot',oecd:'OECD Outlook',learnlm:'LearnLM paper',pedrl:'Pedagogical RL',mathbench:'MathTutorBench',mrbench:'MRBench',eedi1:'Eedi trial 1',eedi2:'Eedi trial 2',dkt:'Knowledge tracing',react:'ReAct',genagents:'Generative Agents',judge:'LLM-as-judge',unesco:'UNESCO',kmp:'KMP-Bench',rag:'RAG',memgpt:'MemGPT'};
+
+// Focused read: for long papers, a smaller page count and the parts to read. p is an estimate, so correct it if needed.
+const FOCUS={
+  bastani:{p:25,t:'Read the abstract, introduction, experiment design, results and discussion. Skim the rest and skip the appendix.'},
+  pedrl:{p:15,t:'Read the abstract, introduction, the training method and the main results. Skip the appendix.'},
+  mathbench:{p:15,t:'Read the abstract, introduction, what the benchmark tests, the main results and the discussion. Skip the appendix.'},
+  eedi1:{p:25,t:'Read the abstract, introduction, study design, main results and discussion. Skip the appendix.'},
+  eedi2:{p:30,t:'Read the abstract, introduction, study design, the results on standardised tests and the discussion. Skip the appendix.'},
+  unesco:{p:20,t:'Read the short summary, then the parts on what providers must do and on how institutions should validate tools.'}
+};
+
+// One build task at the end of each phase.
+const BUILDS={
+  1:'Write down three design rules for your tutor that follow from the evidence. Example: guide the student, never hand over the answer.',
+  2:'Score 20 real replies from your tutor with the MRBench rubric. Note the two weakest dimensions.',
+  3:'Add one agent loop with memory to your prototype, and log what it remembers about a learner after three sessions.'
+};
+
+// Questions for a recall check.
+const REVIEW_PROMPTS=['What was the main claim, in one sentence?','What evidence supported it?','What did you decide to change, and have you started?'];
+
+if(typeof module!=='undefined')module.exports={PAPERS,PHASES,DEFAULTS,RESOURCES,SHORT,FOCUS,BUILDS,REVIEW_PROMPTS};
