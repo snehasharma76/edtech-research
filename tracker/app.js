@@ -193,6 +193,30 @@
     persist(); render();
     say('toast', 'Removed ' + n + ' page' + (n === 1 ? '' : 's') + (t === todayStr() ? ' from today.' : ' from ' + nice(t) + '.'));
   }
+  function removeEntry(date, key) {
+    const d = L[date]; if (!d) return;
+    const gone = d.events.filter(e => eventKey(e) === key);
+    if (!gone.length) return;
+    d.events = d.events.filter(e => eventKey(e) !== key);
+    d.removed = (d.removed || []).concat(key);
+    d.total = d.events.reduce((s2, x) => s2 + x.n, 0);
+    d.u = Date.now();
+    persist(); render();
+    say('toast', 'Removed ' + gone[0].n + ' page' + (gone[0].n === 1 ? '' : 's') + ' from ' + (date === todayStr() ? 'today' : nice(date)) + '.');
+  }
+  function renderEntries(date) {
+    const box = $('ents'), d = L[date];
+    box.textContent = '';
+    if (!d || !d.events.length) return;
+    box.append(el('div', 'eyebrow', 'Logged ' + (date === todayStr() ? 'today' : 'on ' + nice(date))));
+    for (const e of d.events) {
+      const p = PAPERS.find(x => x.id === e.p), row = el('div', 'ent');
+      row.append(el('span', null, e.n + ' page' + (e.n === 1 ? '' : 's') + ', ' + (p ? SHORT[p.id] : e.p)));
+      const b = el('button', 'small', 'Remove'); b.setAttribute('aria-label', 'Remove ' + e.n + ' pages from ' + (p ? p.t : e.p));
+      b.addEventListener('click', () => removeEntry(date, eventKey(e)));
+      row.append(b); box.append(row);
+    }
+  }
   function setting(fn) { fn(); S.u = Date.now(); persist(); render(); }
 
   // ---------- render ----------
@@ -444,6 +468,7 @@
     closePhase();
     if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
     list.append(el('p', 'foot', 'Plan dates assume ' + S.plannedPace + ' pages a day from ' + niceY(S.startDate) + '. Your daily minimum of ' + min + ' pages is what protects the streak.'));
+    renderEntries(logDate());
     const ld = logDate(); $('undo').disabled = !(L[ld] && L[ld].events.length);
     $('undo').textContent = ld === t ? 'Undo last entry today' : 'Undo last entry on ' + nice(ld);
     const rd = restDayThisWeek(M, t), rb = $('rest');

@@ -1,6 +1,6 @@
 // Offline support. Pages and scripts load from the network first, so updates show up straight away,
 // and fall back to the last saved copy when you are offline. GitHub API calls are never cached.
-const CACHE = 'reading-tracker-v4';
+const CACHE = 'reading-tracker-v5';
 const SHELL = ['./', 'index.html', 'tracker/styles.css', 'tracker/papers.js', 'tracker/logic.js', 'tracker/sync.js', 'tracker/app.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
