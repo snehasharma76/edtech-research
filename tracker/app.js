@@ -207,6 +207,20 @@
   function renderEntries(date) {
     const box = $('ents'), d = L[date];
     box.textContent = '';
+    for (const id in (S.pre || {})) {
+      const n = S.pre[id]; if (!(n > 0)) continue;
+      const w = el('div', 'undated');
+      w.append(el('span', null, n + ' page' + (n === 1 ? '' : 's') + ' of ' + SHORT[id] + ' have no date, so they do not count for your streak.'));
+      const b = el('button', 'small', 'Count them on ' + (date === todayStr() ? 'today' : nice(date)));
+      b.addEventListener('click', () => {
+        const now = Date.now(), day = L[date] || { date, total: 0, events: [], removed: [], u: 0 };
+        day.events.push({ p: id, n, t: now });
+        day.total = day.events.reduce((x, e) => x + e.n, 0); day.u = now; L[date] = day;
+        delete S.pre[id]; S.u = now; persist(); render();
+        say('toast', n + ' pages of ' + SHORT[id] + ' now count on ' + (date === todayStr() ? 'today' : nice(date)) + '.');
+      });
+      w.append(b); box.append(w);
+    }
     if (!d || !d.events.length) return;
     box.append(el('div', 'eyebrow', 'Logged ' + (date === todayStr() ? 'today' : 'on ' + nice(date))));
     for (const e of d.events) {
@@ -421,7 +435,7 @@
       }
       const total = totalOf(S, p), read = Math.min(total, rm[p.id] || 0), done = read >= total;
       const decided = hasDecision(M, p.id);
-      if (!done) { const o = el('option', null, (i + 1) + '. ' + p.t); o.value = p.id; sel.append(o); }
+      { const o = el('option', null, (i + 1) + '. ' + p.t + (done ? ' (finished)' : '')); o.value = p.id; if (done) o.disabled = true; sel.append(o); }
       const li = el('li', 'paper' + (done ? ' done' : '') + (i === nextIdx ? ' cur' : '') + (p.opt && !S.includeOptional ? ' off' : ''));
       li.append(el('div', 'num', done ? '\u2713' : String(i + 1)));
       const main = el('div');
@@ -446,7 +460,7 @@
       else if (read > 0) st.append(el('span', 'pill', 'In progress'));
       side.append(st);
       side.append(el('div', null, done ? '' : (due[p.id] ? 'Plan: finish by ' + nice(due[p.id]) : '')));
-      if (!done) { const b = el('button', 'small', 'Already read'); b.addEventListener('click', () => setting(() => { S.pre[p.id] = (S.pre[p.id] || 0) + (total - read); })); side.append(b); }
+      if (!done) { const b = el('button', 'small', 'Read before I started'); b.addEventListener('click', () => setting(() => { S.pre[p.id] = (S.pre[p.id] || 0) + (total - read); })); side.append(b); }
       li.append(side);
       const fo = FOCUS[p.id];
       if (fo && !done) {
