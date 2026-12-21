@@ -1,0 +1,18 @@
+{
+ "v": 1,
+ "S": {
+  "startDate": "2026-12-20",
+  "minPages": 10,
+  "plannedPace": 20,
+  "includeOptional": false,
+  "readTime": "08:00",
+  "pages": {},
+  "pre": {
+   "bloom": 13
+  },
+  "u": 1797854794129
+ },
+ "L": {},
+ "M": {},
+ "savedAt": "2026-12-21T12:16:09.138Z"
+}
