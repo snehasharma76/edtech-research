@@ -1,5 +1,19 @@
 # EdTech AI Research
 
+**Open the reading tracker: https://snehasharma76.github.io/edtech-research/**
+
+## Why this repo exists
+
+I am building [DevCompass](https://devcompass.ai), an AI education and training platform. This repo is my public research log for that work. I read the evidence on AI tutoring and learning, write down what I will change in the product because of each paper, and track my reading so I keep going every day.
+
+How it feeds the product:
+
+- **Papers to decisions.** Each paper ends with one product decision: what to change, test or build.
+- **Decisions to builds.** Each phase ends with a small build task, such as tutor design rules or scoring real tutor replies.
+- **Notes stay public.** My notes, resources and reading order are here for anyone building in AI and education.
+
+Everything here is my own reading and opinion. It is a working notebook, not a finished guide.
+
 A working notebook for building an AI education product: the papers I am reading, my notes on each, the tools and datasets I use, and a reading tracker that keeps me on schedule.
 
 It is built for one person doing research while building. Everything is plain files, so it works in any editor and any browser, with nothing to install.

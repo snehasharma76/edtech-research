@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI in education reading tracker</title>
 <meta name="description" content="A reading tracker for papers on AI tutoring and education, in a fixed learning order. Log pages every day, capture product decisions, and sync across devices.">
-<meta name="theme-color" content="#0b6e63">
+<meta name="theme-color" content="#4f46e5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -37,8 +37,11 @@
   <div class="logbox">
     <button class="primary busy" id="log-min">Log my minimum</button>
     <div class="quick"><button id="log-5">+5</button><button id="log-15">+15</button><button id="log-25">+25</button></div>
-    <label for="paper-sel">Paper
-      <select id="paper-sel"><option value="auto">Next unfinished paper</option></select>
+    <label for="log-date">Day you read
+      <input type="date" id="log-date">
+    </label>
+    <label for="paper-sel">Paper (pages go to this paper only)
+      <select id="paper-sel"><option value="auto">Next unfinished paper (automatic)</option></select>
     </label>
     <div class="row2">
       <label for="pages-in">Pages read
@@ -62,7 +65,7 @@
   <div class="cal">
     <div>
       <h2>Last eight weeks</h2>
-      <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Each square is a day. Green means you reached your minimum.</p>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Each square is a day. Colored squares mean you reached your minimum.</p>
     </div>
     <div>
       <div class="heatwrap"><div class="dow"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div><div class="heat" id="heat" role="img" aria-label="Reading calendar"></div></div>

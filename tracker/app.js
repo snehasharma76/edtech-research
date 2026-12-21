@@ -152,38 +152,46 @@
   }
 
   // ---------- actions ----------
+  const logDate = () => { const v = $('log-date').value; return /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayStr() ? v : todayStr(); };
   function logPages(n, pref) {
     n = Math.floor(Number(n));
     if (!(n >= 1 && n <= 500)) { say('toast', 'Enter a whole number of pages from 1 to 500.', true); return; }
-    const a = allocate(S, readMap(L, S.pre), n, pref);
-    if (!a.out.length) { say('toast', 'Every paper is finished. Nothing left to log.', true); return; }
-    const t = todayStr(), now = Date.now();
+    const t = logDate(), now = Date.now();
+    // When you pick a paper, the pages go to that paper only. "Next unfinished paper" may continue into the next one.
+    const chosen = pref && pref !== 'auto';
+    let a = allocate(S, readMap(L, S.pre), n, pref);
+    if (chosen) {
+      const only = a.out.filter(e => e.p === pref);
+      const got = only.reduce((x, e) => x + e.n, 0);
+      a = { out: only, left: n - got };
+    }
+    if (!a.out.length) { say('toast', chosen ? 'That paper is already finished. Pick another one.' : 'Every paper is finished. Nothing left to log.', true); return; }
     const day = L[t] || { date: t, total: 0, events: [], removed: [], u: 0 };
     for (const e of a.out) day.events.push({ p: e.p, n: e.n, t: now });
-    day.total = day.events.reduce((s, e) => s + e.n, 0);
+    day.total = day.events.reduce((s2, e) => s2 + e.n, 0);
     day.u = now;
     L[t] = day;
     persist(); render();
-    const got = a.out.reduce((s, e) => s + e.n, 0);
+    const got = a.out.reduce((s2, e) => s2 + e.n, 0);
     const first = PAPERS.find(p => p.id === a.out[0].p).t;
-    let m = 'Logged ' + got + ' page' + (got === 1 ? '' : 's') + ' to ' + first + (a.out.length > 1 ? ' and ' + (a.out.length - 1) + ' more' : '') + '.';
-    if (a.left > 0) m += ' ' + a.left + ' extra did not fit: every paper is finished.';
+    let m = 'Logged ' + got + ' page' + (got === 1 ? '' : 's') + ' to ' + first + (a.out.length > 1 ? ' and ' + (a.out.length - 1) + ' more' : '') + (t === todayStr() ? '' : ' on ' + nice(t)) + '.';
+    if (a.left > 0) m += ' ' + a.left + ' extra did not fit' + (chosen ? ' in that paper. Log them to the next paper.' : ': every paper is finished.');
     say('toast', m);
     $('pages-in').value = '';
   }
   function undo() {
-    const t = todayStr(), d = L[t];
+    const t = logDate(), d = L[t];
     if (!d || !d.events.length) return;
     // One tap can spill over two papers, so undo removes every entry made by that tap.
     const last = d.events[d.events.length - 1].t;
     const gone = d.events.filter(e => e.t === last);
     d.events = d.events.filter(e => e.t !== last);
     d.removed = (d.removed || []).concat(gone.map(eventKey));
-    d.total = d.events.reduce((s, x) => s + x.n, 0);
+    d.total = d.events.reduce((s2, x) => s2 + x.n, 0);
     d.u = Date.now();
-    const n = gone.reduce((s, x) => s + x.n, 0);
+    const n = gone.reduce((s2, x) => s2 + x.n, 0);
     persist(); render();
-    say('toast', 'Removed ' + n + ' page' + (n === 1 ? '' : 's') + ' from today.');
+    say('toast', 'Removed ' + n + ' page' + (n === 1 ? '' : 's') + (t === todayStr() ? ' from today.' : ' from ' + nice(t) + '.'));
   }
   function setting(fn) { fn(); S.u = Date.now(); persist(); render(); }
 
@@ -377,7 +385,7 @@
     PAPERS.forEach((p, i) => { if (nextIdx < 0 && (rm[p.id] || 0) < totalOf(S, p)) nextIdx = i; });
     const sel = $('paper-sel'), keep = sel.value;
     sel.textContent = '';
-    const auto = el('option', null, 'Next unfinished paper'); auto.value = 'auto'; sel.append(auto);
+    const auto = el('option', null, 'Next unfinished paper (automatic)'); auto.value = 'auto'; sel.append(auto);
     let phase = 0, ol = null;
     const closePhase = () => { if (phase) { const b = buildCard(phase, rm); if (b) list.append(b); } };
     PAPERS.forEach((p, i) => {
@@ -436,7 +444,8 @@
     closePhase();
     if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
     list.append(el('p', 'foot', 'Plan dates assume ' + S.plannedPace + ' pages a day from ' + niceY(S.startDate) + '. Your daily minimum of ' + min + ' pages is what protects the streak.'));
-    $('undo').disabled = !(L[t] && L[t].events.length);
+    const ld = logDate(); $('undo').disabled = !(L[ld] && L[ld].events.length);
+    $('undo').textContent = ld === t ? 'Undo last entry today' : 'Undo last entry on ' + nice(ld);
     const rd = restDayThisWeek(M, t), rb = $('rest');
     if (rd === t) { rb.textContent = 'Undo rest day'; rb.disabled = false; $('rest-note').textContent = 'Today is your rest day this week.'; }
     else if (rd) { rb.textContent = 'Use my rest day'; rb.disabled = true; $('rest-note').textContent = 'Rest day already used this week on ' + nice(rd) + '. It resets on Monday.'; }
@@ -515,6 +524,7 @@
     $('ics').addEventListener('click', downloadIcs);
     $('s-time').addEventListener('change', () => { const v = $('s-time').value; if (/^\d{2}:\d{2}$/.test(v)) setting(() => { S.readTime = v; }); else $('s-time').value = S.readTime; });
     $('paper-sel').addEventListener('change', render);
+    $('log-date').addEventListener('change', () => { if (!$('log-date').value) $('log-date').value = todayStr(); render(); });
     const nb = (id, key, lo, hi) => $(id).addEventListener('change', () => { const v = Math.floor(Number($(id).value)); if (v >= lo && v <= hi) setting(() => { S[key] = v; }); else $(id).value = S[key]; });
     nb('s-min', 'minPages', 1, 200); nb('s-plan', 'plannedPace', 1, 300);
     $('s-start').addEventListener('change', () => { const v = $('s-start').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) setting(() => { S.startDate = v; }); else $('s-start').value = S.startDate; });
@@ -530,6 +540,7 @@
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
   if ((new Date().getDay() + 6) % 7 >= 4) { const wb = document.getElementById('week-box'); if (wb) wb.open = true; }
+  $('log-date').value = todayStr(); $('log-date').max = todayStr(); $('log-date').min = addDays(todayStr(), -90);
   loadLocal(); initForm(); fillSyncForm(); renderResources(); bind(); render();
   if (Sync.ready()) syncNow(); else setSave('warn', 'Saved on this device only');
 })();
